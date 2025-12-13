@@ -63,42 +63,61 @@ string HexToDec(string hex_value)
     int dec = 0;
     char[] hex_chars = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
     string upper = hex_value.ToUpper();
-    for (int i = 0; i < upper.Length; i++)
+    if (upper.Any(c => !hex_chars.Contains(c)))
     {
-        int hex_digit = Array.IndexOf(hex_chars, upper[i]);
-        if (hex_digit == -1)
-        {
-            return "Invalid hex digit: " + upper[i];
-        }
-        dec += hex_digit * (int)Math.Pow(16, upper.Length - 1 - i);
+        Console.WriteLine("Nie podałeś liczby szesnastkowej. Podaj liczbę szesnastkową.");
+        return "Invalid hex digit in input";
     }
-    return dec.ToString();
+    else
+    {
+        for (int i = 0; i < upper.Length; i++)
+        {
+            int hex_digit = Array.IndexOf(hex_chars, upper[i]);
+            if (hex_digit == -1)
+            {
+                return "Invalid hex digit: " + upper[i];
+            }
+            dec += hex_digit * (int)Math.Pow(16, upper.Length - 1 - i);
+        }
+        return dec.ToString();
+    }
+        
 }
 //10 - 8
 int DecToOct(int dec_value)
 {
-    int oct_value = 0;
-    int place = 1;
-    while (dec_value > 0)
-    {
-        oct_value += (dec_value % 8) * place;
-        dec_value /= 8;
-        place *= 10;
-    }
-    return oct_value;
+        int oct_value = 0;
+        int place = 1;
+        while (dec_value > 0)
+        {
+            oct_value += (dec_value % 8) * place;
+            dec_value /= 8;
+            place *= 10;
+        }
+        return oct_value;
 }
 //8 - 10
+
 int OctToDec(int oct_value)
 {
+    char[] oct_chars = { '0', '1', '2', '3', '4', '5', '6', '7' };
     int dec_value = 0;
     int place = 1;
-    while (oct_value > 0)
+    if (oct_value.ToString().Any(c => !oct_chars.Contains(c)))
     {
-        dec_value += (oct_value % 10) * place;
-        oct_value /= 10;
-        place *= 8;
+        Console.WriteLine("Nie podałeś liczby ósemkowej. Podaj liczbę ósemkową.");
+        return -1;
     }
-    return dec_value;
+    else
+    {
+        while (oct_value > 0)
+        {
+            dec_value += (oct_value % 10) * place;
+            oct_value /= 10;
+            place *= 8;
+        }
+        return dec_value;
+    }
 }
 bool exit = false;
 powrót:
@@ -117,9 +136,12 @@ while (!exit)
 
     int wybór = 0;
 
-    if (!int.TryParse(Console.ReadLine(), out wybór))
+    if (!int.TryParse(Console.ReadLine(), out wybór) || wybór > 6 || wybór < 0)
     {
         Console.WriteLine("Nie wpisałeś liczby, Podaj poprawną liczbę");
+        Console.WriteLine("Naciśnij dowolny klawisz, aby kontynuować");
+        Console.ReadKey();
+        goto powrót;
     }
     else
     {
@@ -131,6 +153,7 @@ while (!exit)
                 {
                     Console.WriteLine("Wybrałeś 2 - 10");
                     Console.WriteLine("Wpisz liczbę binarną");
+                    
                     string inputBin = Console.ReadLine();
                     if (!int.TryParse(inputBin, out int LiczbaBinarna))
                     {
@@ -169,7 +192,7 @@ while (!exit)
                     Console.WriteLine("Naciśnij dowolny klawisz, aby kontynuować");
                     Console.ReadKey();
                     goto powrót;
-                }
+                }  
             case 2:
                 {
                     Console.Clear();
@@ -282,10 +305,10 @@ while (!exit)
                     goto powrót;
                 }
             case 0:
-                {
-                    exit = true;
-                    break;
-                }
+            {
+                exit = true;
+                break;
+            }
         }
     }
 }
